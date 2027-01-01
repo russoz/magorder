@@ -1,0 +1,45 @@
+[tool.poetry]
+name = "magorder"
+version = "0.20"
+description = "Magnitude Order"
+authors = ["Alexei Znamensky <russoz@gmail.com>"]
+maintainers = ["Alexei Znamensky <russoz@gmail.com>"]
+license = "GPL-3.0-or-later"
+readme = "README.md"
+homepage = "https://github.com/russoz/magorder"
+repository = "https://github.com/russoz/magorder"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Operating System :: OS Independent",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Utilities"
+]
+packages = [
+    { include = "magorder" }
+]
+
+[tool.poetry.urls]
+"Bug Tracker" = "https://github.com/russoz/magorder/issues"
+"Source Code" = "https://github.com/russoz/magorder"
+
+[tool.poetry.dependencies]
+python = ">=3.11"
+
+[tool.poetry.group.dev.dependencies]
+bumpversion = "*"
+pylint = "*"
+pytest = "*"
+pytest-cov = "*"
+tox = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

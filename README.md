@@ -50,6 +50,25 @@ assert mags.transform(4096, from_unit="Mib", to_unit="Gib") == 4
 
 See the module tests for more examples.
 
+## Development
+
+This project uses [Poetry](https://python-poetry.org/) to manage dependencies and build the package, and requires Python 3.11 or newer.
+
+Install the project and its development dependencies:
+
+    poetry install --with dev
+
+Run the linter and the tests:
+
+    poetry run pylint magorder
+    poetry run pytest -v
+
+Build the package:
+
+    poetry build
+
+Releases are made by running the "Release version" workflow in GitHub Actions, which bumps the version, builds the package and publishes it to PyPI.
+
 ## License
 
 Check the file [LICENSE](LICENSE).
