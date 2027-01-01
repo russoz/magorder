@@ -1,7 +1,7 @@
 # CHANGELOG
 
 
-## Unreleased
+## v0.21.0 (2027-01-01)
 
 ### Build System
 
@@ -32,6 +32,11 @@
 
 - **release**: Publish to PyPI with Trusted Publishing
   ([`af82729`](https://github.com/russoz/magorder/commit/af82729ddf99020c033f4bab47dd49b30149316b))
+
+### Documentation
+
+- **changelog**: Add changelog
+  ([`ba39b00`](https://github.com/russoz/magorder/commit/ba39b00817511690bfa1c040aa77bea9383953b4))
 
 ### Features
 
