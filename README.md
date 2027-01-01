@@ -67,7 +67,7 @@ Build the package:
 
     poetry build
 
-Releases are made by running the "Release version" workflow in GitHub Actions, which bumps the version, builds the package and publishes it to PyPI.
+Releases are made by running the "Release version" workflow in GitHub Actions, which determines the next version from the [commit messages](https://www.conventionalcommits.org/), updates the changelog, builds the package and publishes it to PyPI: `fix` and `perf` commits make a patch release, `feat` a minor one, and breaking changes a major one. If there are no such commits since the last release, nothing is released.
 
 ## License
 

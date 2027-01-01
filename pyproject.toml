@@ -34,12 +34,27 @@ packages = [
 python = ">=3.11"
 
 [tool.poetry.group.dev.dependencies]
-bumpversion = "*"
 pylint = "*"
 pytest = "*"
 pytest-cov = "*"
+python-semantic-release = { version = ">=10.5.3", python = "<4.0" }
 tox = "*"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.semantic_release]
+version_toml = [
+    "pyproject.toml:tool.poetry.version"
+]
+branch = "main"
+changelog = { file = "CHANGELOG.md", mode = "init" }
+build_command = "poetry build"
+commit_parser = "conventional"
+allow_zero_version = true
+major_on_zero = true
+tag_format = "v{version}"
+
+[tool.semantic_release.remote]
+type = "github"
