@@ -6,7 +6,7 @@ name: Python package
 on: push
 
 concurrency:
-  group: python-package
+  group: python-package-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
