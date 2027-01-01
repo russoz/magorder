@@ -28,10 +28,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-test.txt
+          pip install poetry
+          poetry install --with dev
       - name: Lint with pylint
         run: |
-          pylint magorder
+          poetry run pylint magorder
       - name: Test with pytest
         run: |
-          pytest -v
+          poetry run pytest -v

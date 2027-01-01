@@ -1,6 +1,0 @@
-tox
-bumpversion
-pylint
-pytest
-pytest-cov
-build
