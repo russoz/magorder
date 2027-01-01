@@ -2,9 +2,7 @@ magorder
 ========
 [![codecov](https://codecov.io/gh/russoz/magorder/branch/main/graph/badge.svg?token=URMPURMN8S)](https://codecov.io/gh/russoz/magorder)
 
-This library streamlines the conversion between different orders of magnitude, like transforming nm (nanometers) to meters, or kilobytes to gigabytes.
-
-It is meant to provide a drop-in mechanism that is simple and consistent to manipulate such conversions.
+This library handles numbers with units: it converts them, combines them, and prevents mixing them up.
 
 ## Installation
 
@@ -18,35 +16,87 @@ This library has no runtime dependencies.
 
 ## Usage
 
-To use the library:
+Multiply a number by a unit to make a quantity, and use `to()` to convert it:
 
 ```python
-# import the MagnitudeUnit class that meets your requirements
-from magorder.stdsi import StdSIMagnitudeUnit
+from magorder import units as u
 
-# create a magorder object, associated with an unit
-mag = StdSIMagnitudeUnit("m")
+distance = 100 * u.km
+speed = distance / (2 * u.h)
 
-# transform can convert from a different order of magnitude to the base unit
-assert mag.transform(0.1, "km") == 100
-assert mag.transform(100_000_000, "µm") == 100
-assert mag.transform(100_000_000_000_000_000_000_000_000.0, "ym") == 100
-assert mag.transform(0.0000000000000000000001, "Ym", decimals=3) == 100
+print(speed)                            # 50.0 km/h
+print(f"{speed.to(u.m / u.s):.2f}")     # 13.89 m/s
+print(1 * u.h + 15 * u.minute)          # 1.25 h
 ```
 
-Or to transform data units:
+Divide by a unit to get a plain number:
 
 ```python
-from magorder.data import SIDataMagnitudeUnit, IECDataMagnitudeUnit
-
-mags = SIDataMagnitudeUnit("b")
-assert mags.transform(1, "kb") == 1000
-assert mags.transform(1, from_unit="Gb", to_unit="kb") == 1_000_000
-
-mags = IECDataMagnitudeUnit("b")
-assert mags.transform(1, "Kib") == 1024
-assert mags.transform(4096, from_unit="Mib", to_unit="Gib") == 4
+assert 90 * u.minute / u.h == 1.5
+assert 4096 * u.MiB / u.GiB == 4
 ```
+
+Mind the parentheses when dividing: `distance / 2 * u.h` is half the distance, multiplied by one hour.
+
+### Units
+
+Units are named after their symbols: `u.km`, `u.kPa`, `u.GiB`. The exceptions are `u.minute`, `u.day` and `u.week`, `u.ohm`, `u` in the place of `µ` (as in `u.um`), and `u.as_` for attoseconds.
+
+Combine units with `*`, `/` and `**`, and define your own based on any others:
+
+```python
+from magorder import define
+
+inch = define("in", 2.54 * u.cm)
+acre = define("acre", 4046.8564224 * u.m ** 2)
+pixel = define("px")                    # something else entirely, unrelated to other units
+
+print((10 * inch).to(u.cm))             # 25.4 cm
+print(300 * pixel / inch)               # 300 px/in
+```
+
+Conversions are a multiplication by a ratio that is calculated only once, so it makes no difference whether that ratio is a power of 10.
+
+### Kinds of quantities
+
+Each quantity belongs to a class named after what it measures, such as `Length`, `Time`, `Speed` or `Force`. That is determined by the unit, no matter how it came about:
+
+```python
+from magorder import DimensionError, Energy, Force, Length
+
+force = 2 * u.kg * (3 * u.m / u.s ** 2)
+assert isinstance(force, Force)
+assert isinstance(force * (5 * u.m), Energy)
+
+try:
+    Length(3, u.s)
+except DimensionError as e:
+    print(e)                            # 's' is not a unit of Length
+```
+
+Each class has a canonical unit, and everything can be decomposed into base units:
+
+```python
+print(force.to(Force.canonical_unit))   # 6 N
+print((5 * u.kN).decompose())           # 5000 kg·m/s^2
+print(u.V.decompose())                  # kg·m^2/(A·s^3)
+```
+
+Create a class for anything that does not have one:
+
+```python
+from magorder import Quantity
+
+class Jerk(Quantity, unit=u.m / u.s ** 3):
+    pass
+
+assert isinstance(3 * u.m / u.s ** 3, Jerk)
+```
+
+### Limitations
+
+- Quantities are told apart by their dimensions only. Torque is measured in N·m, hence it is an `Energy`.
+- Units are multiples of each other, which leaves out °C and °F. Use `u.K` for temperatures.
 
 See the module tests for more examples.
 
