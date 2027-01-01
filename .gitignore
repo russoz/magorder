@@ -8,3 +8,4 @@ Pipfile.lock
 .tox/
 *.egg-info
 .coverage
+coverage.xml
