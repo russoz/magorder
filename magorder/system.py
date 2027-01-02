@@ -34,8 +34,8 @@ class Units:
         Prefixes are compared by order of magnitude, so that Ki is as large as k.
 
         Args:
-            minimum (str | None, optional): smallest SI or IEC prefix allowed, or ``""`` for none smaller than the unit itself. Defaults to no limit.
-            maximum (str | None, optional): largest SI or IEC prefix allowed, or ``""`` for none larger than the unit itself. Defaults to no limit.
+            minimum: smallest SI or IEC prefix allowed, or ``""`` for none smaller than the unit itself. Defaults to no limit.
+            maximum: largest SI or IEC prefix allowed, or ``""`` for none larger than the unit itself. Defaults to no limit.
 
         Raises:
             ValueError: raised if a prefix does not exist, or if the minimum is larger than the maximum.
@@ -121,7 +121,7 @@ class Units:
         """Return a unit by name. Combined units, such as "km/h", are not supported.
 
         Args:
-            name (str): symbol for the unit, including the prefix. Example: "km".
+            name: symbol for the unit, including the prefix. Example: "km".
 
         Raises:
             ValueError: raised if the unit does not exist, or if its prefix is out of range.
@@ -161,15 +161,15 @@ class Units:
         """Add a unit to this object.
 
         Args:
-            symbol (str): symbol for the unit. Example: "in".
-            definition (Unit | Quantity | None, optional): what the unit is equal to. Examples: ``2.54 * u.cm``, or ``u.N * u.m``. Defaults to ``None``, which creates a base unit for a dimension of its own.
-            prefixes (Prefixes | None, optional): prefixes that can be used with the unit, such as ``prefixes.SI``. Defaults to ``None``, meaning that there are none.
+            symbol: symbol for the unit. Example: "in".
+            definition: what the unit is equal to. Examples: ``2.54 * u.cm``, or ``u.N * u.m``. Defaults to ``None``, which creates a base unit for a dimension of its own.
+            prefixes: prefixes that can be used with the unit, such as ``prefixes.SI``. Defaults to ``None``, meaning that there are none.
 
         Raises:
             ValueError: raised if the symbol, with or without prefixes, is taken by a different unit, or the definition is not positive.
 
         Returns:
-            Unit: the new unit.
+            The new unit.
         """
         name = normalize("NFKC", symbol)
         prefixes = _NONE if prefixes is None else prefixes

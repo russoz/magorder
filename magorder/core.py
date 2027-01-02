@@ -59,9 +59,9 @@ class Unit:
         """Return the object for a unit. Use ``Units.define()`` to create new units.
 
         Args:
-            symbols (Exponents): symbols used to display the unit.
-            dimension (Exponents): the unit expressed in terms of base units.
-            scale (Fraction): how many of these base units there are in the unit.
+            symbols: symbols used to display the unit.
+            dimension: the unit expressed in terms of base units.
+            scale: how many of these base units there are in the unit.
         """
         dimension = tuple(sorted(dimension))
         key = (symbols, dimension, scale)
@@ -175,7 +175,7 @@ class Quantity:
         """Register a subclass as the one to be used for everything measured in the same dimension as ``unit``.
 
         Args:
-            unit (Unit): the canonical unit for this kind of quantity. Example: N for force.
+            unit: the canonical unit for this kind of quantity. Example: N for force.
 
         Raises:
             ValueError: raised if there is a class for that dimension already.
@@ -192,8 +192,8 @@ class Quantity:
         """Create an object. ``Length(3, u.m)`` is the same as ``3 * u.m``, except that the unit is verified.
 
         Args:
-            value (Number): the number.
-            unit (Unit): the unit.
+            value: the number.
+            unit: the unit.
 
         Raises:
             DimensionError: raised if the unit does not measure this kind of quantity.
@@ -233,7 +233,7 @@ class Quantity:
         """Convert to another unit.
 
         Args:
-            unit (Unit): the unit to convert to.
+            unit: the unit to convert to.
 
         Raises:
             DimensionError: raised if the unit measures something else.
@@ -361,14 +361,14 @@ def define(symbol: str, definition: Unit | Quantity | None = None) -> Unit:
     """Define a unit.
 
     Args:
-        symbol (str): symbol for the unit. Example: "min".
-        definition (Unit | Quantity | None, optional): what the unit is equal to. Examples: ``60 * u.s``, or ``u.kg * u.m / u.s ** 2``. Defaults to ``None``, which creates a base unit for a dimension of its own.
+        symbol: symbol for the unit. Example: "min".
+        definition: what the unit is equal to. Examples: ``60 * u.s``, or ``u.kg * u.m / u.s ** 2``. Defaults to ``None``, which creates a base unit for a dimension of its own.
 
     Raises:
         ValueError: raised if the symbol is taken by a different unit, or the definition is not positive.
 
     Returns:
-        Unit: the new unit.
+        The new unit.
     """
     if definition is None:
         dimension, scale = ((symbol, 1),), Fraction(1)

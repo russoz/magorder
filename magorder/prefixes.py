@@ -33,8 +33,8 @@ class Prefixes(Mapping[str, Prefix]):
         """Create an object.
 
         Args:
-            factors (Mapping[str, Number]): what each prefix multiplies the unit by. Example: ``{"k": 1000}``.
-            aliases (Mapping[str, str] | None, optional): other ways to write these prefixes. Defaults to ``None``. Example: ``{"u": "µ"}``.
+            factors: what each prefix multiplies the unit by. Example: ``{"k": 1000}``.
+            aliases: other ways to write these prefixes. Defaults to ``None``. Example: ``{"u": "µ"}``.
 
         Raises:
             ValueError: raised if a prefix is empty or its factor is not positive, or if an alias is not valid.
@@ -65,7 +65,7 @@ class Prefixes(Mapping[str, Prefix]):
         """Return a set that has other ways to write some prefixes. Units are still displayed with the original ones.
 
         Args:
-            aliases (Mapping[str, str]): the prefix for each alias. Example: ``{"mc": "µ"}``, for micrograms as mcg.
+            aliases: the prefix for each alias. Example: ``{"mc": "µ"}``, for micrograms as mcg.
 
         Raises:
             ValueError: raised if an alias is empty or taken by a different prefix, or if a prefix is not in the set.
@@ -78,7 +78,7 @@ class Prefixes(Mapping[str, Prefix]):
         """Return a set that lacks some prefixes. Removing a prefix removes its aliases, but not the other way around.
 
         Args:
-            symbols (str): prefixes, or aliases, to be removed.
+            symbols: prefixes, or aliases, to be removed.
 
         Raises:
             ValueError: raised if any of these is not in the set.
