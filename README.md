@@ -146,6 +146,10 @@ Install the project and its development dependencies:
 
     poetry install --with dev
 
+Set up the [pre-commit](https://pre-commit.com/) hooks, which run the linters and verify that commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+    pre-commit install
+
 Run the linter and the tests:
 
     poetry run pylint magorder
