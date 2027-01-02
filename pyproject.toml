@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "magorder"
-version = "0.21.0"
+version = "0.22.0"
 description = "Magnitude Order"
 authors = ["Alexei Znamensky <russoz@gmail.com>"]
 maintainers = ["Alexei Znamensky <russoz@gmail.com>"]

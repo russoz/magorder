@@ -1,6 +1,41 @@
 # CHANGELOG
 
 
+## v0.22.0 (2027-01-02)
+
+### Build System
+
+- Add pre-commit hooks ([#4](https://github.com/russoz/magorder/pull/4),
+  [`b3f9bc8`](https://github.com/russoz/magorder/commit/b3f9bc8ac78725c37ed69cbe2778ec1d9a2aaba6))
+
+- Add support for Python 3.15
+  ([`54c9f07`](https://github.com/russoz/magorder/commit/54c9f0727a56abd311bebdd5a4a7f05aedf6a03a))
+
+### Code Style
+
+- Fix ruff findings ([#4](https://github.com/russoz/magorder/pull/4),
+  [`b3f9bc8`](https://github.com/russoz/magorder/commit/b3f9bc8ac78725c37ed69cbe2778ec1d9a2aaba6))
+
+### Continuous Integration
+
+- **release**: Use a token for Codecov uploads
+  ([`862b3a5`](https://github.com/russoz/magorder/commit/862b3a5e32cef772e260b187c7dd480c9d4bcca9))
+
+### Documentation
+
+- Remove types from docstrings ([#4](https://github.com/russoz/magorder/pull/4),
+  [`b3f9bc8`](https://github.com/russoz/magorder/commit/b3f9bc8ac78725c37ed69cbe2778ec1d9a2aaba6))
+
+### Features
+
+- Provide units through a class, with text lookup, magnitude limits and prefix sets
+  ([#4](https://github.com/russoz/magorder/pull/4),
+  [`b3f9bc8`](https://github.com/russoz/magorder/commit/b3f9bc8ac78725c37ed69cbe2778ec1d9a2aaba6))
+
+- Replace magnitude orders with units and quantities
+  ([`3bfa3c5`](https://github.com/russoz/magorder/commit/3bfa3c534b7471adfa20274a51d04cf1061305f5))
+
+
 ## v0.21.0 (2027-01-01)
 
 ### Build System
