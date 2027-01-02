@@ -1,0 +1,22 @@
+# Makes "pre-commit install" set up both types of hooks
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+  - repo: local
+    hooks:
+      # Runs in the project's environment, same as in CI
+      - id: pylint
+        name: pylint
+        language: system
+        entry: poetry run pylint magorder
+        files: ^(magorder/.*\.py|\.pylintrc)$
+        pass_filenames: false

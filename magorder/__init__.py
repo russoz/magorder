@@ -2,7 +2,7 @@
 # GNU General Public License v3.0+ (see LICENSES/GPL-3.0-or-later.txt or https://www.gnu.org/licenses/gpl-3.0.txt)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from .core import DimensionError, Quantity, Unit, define
+from .core import DimensionError, Quantity, Unit
 from .kinds import (
     Acceleration,
     Amount,
@@ -33,12 +33,10 @@ from .kinds import (
     Voltage,
     Volume,
 )
+from .prefixes import Prefixes
+from .system import Units, units
 
 __all__ = [
-    "DimensionError",
-    "Quantity",
-    "Unit",
-    "define",
     "Acceleration",
     "Amount",
     "Area",
@@ -49,6 +47,7 @@ __all__ = [
     "Data",
     "DataRate",
     "Density",
+    "DimensionError",
     "Energy",
     "Force",
     "Frequency",
@@ -60,13 +59,18 @@ __all__ = [
     "Mass",
     "Momentum",
     "Power",
+    "Prefixes",
     "Pressure",
+    "Quantity",
     "Resistance",
     "Speed",
     "Temperature",
     "Time",
+    "Unit",
+    "Units",
     "Voltage",
     "Volume",
+    "units",
 ]
 
 # code: language=python tabSize=4

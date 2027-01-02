@@ -5,12 +5,13 @@
 # Unit and Quantity are two halves of the same mechanism and use each other's internals.
 # pylint: disable=protected-access
 
+from collections.abc import Iterable
 from fractions import Fraction
 from numbers import Number
-from typing import Any, Dict, Iterable, Optional, Self, Tuple, Type, Union
+from typing import Any, ClassVar, Self
 
 # Symbols and their exponents. Example: m/s^2 is (("m", 1), ("s", -2))
-Exponents = Tuple[Tuple[str, int], ...]
+Exponents = tuple[tuple[str, int], ...]
 
 
 class DimensionError(TypeError):
@@ -29,38 +30,38 @@ def _combine(left: Exponents, right: Exponents, sign: int) -> Exponents:
     return tuple((s, e) for s, e in result.items() if e)
 
 
-def _format(exponents: Iterable[Tuple[str, int]]) -> str:
+def _format(exponents: Iterable[tuple[str, int]]) -> str:
     return "·".join(s if e == 1 else f"{s}^{e}" for s, e in exponents)
 
 
 class Unit:
     """A unit of measurement: what it is called, what it measures and how large it is.
 
-    Units are created with ``define()``, and combined with ``*``, ``/`` and ``**``. Multiplying
+    Units are found in, and added to, a ``Units`` object. They are combined with ``*``, ``/`` and ``**``. Multiplying
     a number by a unit makes a ``Quantity``.
 
     There is only ever one object for each distinct unit, and these are kept for the lifetime of
     the program. That allows conversion ratios and combined units to be calculated only once.
     """
-    __slots__ = ("_symbols", "_dimension", "_num", "_den", "_ratios", "_products", "_quotients")
+    __slots__ = ("_den", "_dimension", "_num", "_products", "_quotients", "_ratios", "_symbols")
 
     _symbols: Exponents
     _dimension: Exponents
     _num: int
     _den: int
-    _ratios: Dict[int, Tuple[int, int]]
-    _products: Dict[int, "Unit"]
-    _quotients: Dict[int, "Unit"]
+    _ratios: dict[int, tuple[int, int]]
+    _products: dict[int, "Unit"]
+    _quotients: dict[int, "Unit"]
 
-    _instances: Dict[Tuple[Exponents, Exponents, Fraction], "Unit"] = {}
+    _instances: ClassVar[dict[tuple[Exponents, Exponents, Fraction], "Unit"]] = {}
 
-    def __new__(cls, symbols: Exponents, dimension: Exponents, scale: Fraction) -> "Unit":
-        """Return the object for a unit. Use ``define()`` to create new units.
+    def __new__(cls, symbols: Exponents, dimension: Exponents, scale: Fraction) -> Self:
+        """Return the object for a unit. Use ``Units.define()`` to create new units.
 
         Args:
-            symbols (Exponents): symbols used to display the unit.
-            dimension (Exponents): the unit expressed in terms of base units.
-            scale (Fraction): how many of these base units there are in the unit.
+            symbols: symbols used to display the unit.
+            dimension: the unit expressed in terms of base units.
+            scale: how many of these base units there are in the unit.
         """
         dimension = tuple(sorted(dimension))
         key = (symbols, dimension, scale)
@@ -86,7 +87,7 @@ class Unit:
         """Return the combination of base units measuring the same thing. Example: kg·m/s^2 for N."""
         return Unit(self._dimension, self._dimension, Fraction(1))
 
-    def _ratio(self, target: "Unit") -> Tuple[int, int]:
+    def _ratio(self, target: "Unit") -> tuple[int, int]:
         ratio = self._ratios.get(id(target))
         if ratio is None:
             if not isinstance(target, Unit):
@@ -132,7 +133,7 @@ class Unit:
                     tuple((s, e * exponent) for s, e in self._dimension if exponent),
                     self.scale ** exponent)
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, Unit):
             return NotImplemented
         return self is other or (self._dimension, self._num, self._den) == (other._dimension, other._num, other._den)
@@ -140,7 +141,7 @@ class Unit:
     def __hash__(self) -> int:
         return hash((self._dimension, self._num, self._den))
 
-    def __reduce__(self) -> Tuple[Any, ...]:
+    def __reduce__(self) -> tuple[Any, ...]:
         return Unit, (self._symbols, self._dimension, self.scale)
 
     def __str__(self) -> str:
@@ -162,19 +163,19 @@ class Quantity:
     objects, whereas results without any dimension, such as a length divided by another length,
     are plain numbers.
     """
-    __slots__ = ("_value", "_unit")
+    __slots__ = ("_unit", "_value")
 
     _value: Any
     _unit: Unit
 
-    canonical_unit: Optional[Unit] = None
-    _kinds: Dict[Exponents, Type["Quantity"]] = {}
+    canonical_unit: Unit | None = None
+    _kinds: ClassVar[dict[Exponents, type["Quantity"]]] = {}
 
     def __init_subclass__(cls, unit: Unit, **kwargs: Any) -> None:
         """Register a subclass as the one to be used for everything measured in the same dimension as ``unit``.
 
         Args:
-            unit (Unit): the canonical unit for this kind of quantity. Example: N for force.
+            unit: the canonical unit for this kind of quantity. Example: N for force.
 
         Raises:
             ValueError: raised if there is a class for that dimension already.
@@ -191,8 +192,8 @@ class Quantity:
         """Create an object. ``Length(3, u.m)`` is the same as ``3 * u.m``, except that the unit is verified.
 
         Args:
-            value (Number): the number.
-            unit (Unit): the unit.
+            value: the number.
+            unit: the unit.
 
         Raises:
             DimensionError: raised if the unit does not measure this kind of quantity.
@@ -232,7 +233,7 @@ class Quantity:
         """Convert to another unit.
 
         Args:
-            unit (Unit): the unit to convert to.
+            unit: the unit to convert to.
 
         Raises:
             DimensionError: raised if the unit measures something else.
@@ -299,18 +300,18 @@ class Quantity:
     def __abs__(self) -> Self:
         return self._with(abs(self._value), self._unit)
 
-    def __round__(self, ndigits: Optional[int] = None) -> Self:
+    def __round__(self, ndigits: int | None = None) -> Self:
         return self._with(round(self._value, ndigits), self._unit)
 
     def __bool__(self) -> bool:
         return bool(self._value)
 
-    def _comparable(self, other: "Quantity") -> Tuple[Any, Any]:
+    def _comparable(self, other: "Quantity") -> tuple[Any, Any]:
         if self._unit._dimension != other._unit._dimension:
             raise DimensionError(f"Cannot compare '{self._unit}' with '{other._unit}'")
         return self._base_value(), other._base_value()
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, Quantity):
             return NotImplemented
         return self._unit._dimension == other._unit._dimension and self._base_value() == other._base_value()
@@ -330,7 +331,7 @@ class Quantity:
         left, right = self._comparable(other)
         return left <= right
 
-    def __reduce__(self) -> Tuple[Any, ...]:
+    def __reduce__(self) -> tuple[Any, ...]:
         return _make, (self._value, self._unit)
 
     def __format__(self, spec: str) -> str:
@@ -353,21 +354,21 @@ def _make(value: Any, unit: Unit) -> Any:
     return result
 
 
-_defined: Dict[str, Unit] = {}
+_defined: dict[str, Unit] = {}
 
 
-def define(symbol: str, definition: Union[Unit, Quantity, None] = None) -> Unit:
+def define(symbol: str, definition: Unit | Quantity | None = None) -> Unit:
     """Define a unit.
 
     Args:
-        symbol (str): symbol for the unit. Example: "min".
-        definition (Union[Unit, Quantity, None], optional): what the unit is equal to. Examples: ``60 * u.s``, or ``u.kg * u.m / u.s ** 2``. Defaults to ``None``, which creates a base unit for a dimension of its own.
+        symbol: symbol for the unit. Example: "min".
+        definition: what the unit is equal to. Examples: ``60 * u.s``, or ``u.kg * u.m / u.s ** 2``. Defaults to ``None``, which creates a base unit for a dimension of its own.
 
     Raises:
         ValueError: raised if the symbol is taken by a different unit, or the definition is not positive.
 
     Returns:
-        Unit: the new unit.
+        The new unit.
     """
     if definition is None:
         dimension, scale = ((symbol, 1),), Fraction(1)
