@@ -9,9 +9,18 @@ from fractions import Fraction
 import pytest
 
 from magorder import (
-    Acceleration, Data, DataRate, DimensionError, Energy, Force, Frequency, Length, Power, Quantity,
-    Speed, Time, units as u,
+    Acceleration,
+    DataRate,
+    DimensionError,
+    Energy,
+    Force,
+    Frequency,
+    Length,
+    Power,
+    Quantity,
+    Speed,
 )
+from magorder import units as u
 
 
 @pytest.mark.parametrize("quantity, unit, value", [

@@ -4,7 +4,6 @@
 
 from fractions import Fraction
 from keyword import iskeyword
-from typing import Dict, List, Optional, Tuple, Union
 from unicodedata import normalize
 
 from .core import Quantity, Unit, define
@@ -28,15 +27,15 @@ class Units:
     from one can be used with the others.
     """
 
-    def __init__(self, minimum: Optional[str] = None, maximum: Optional[str] = None) -> None:
+    def __init__(self, minimum: str | None = None, maximum: str | None = None) -> None:
         """Create an object.
 
         Limits apply to prefixes only: units without one, as well as kg, are always available.
         Prefixes are compared by order of magnitude, so that Ki is as large as k.
 
         Args:
-            minimum (Optional[str], optional): smallest SI or IEC prefix allowed, or ``""`` for none smaller than the unit itself. Defaults to no limit.
-            maximum (Optional[str], optional): largest SI or IEC prefix allowed, or ``""`` for none larger than the unit itself. Defaults to no limit.
+            minimum (str | None, optional): smallest SI or IEC prefix allowed, or ``""`` for none smaller than the unit itself. Defaults to no limit.
+            maximum (str | None, optional): largest SI or IEC prefix allowed, or ``""`` for none larger than the unit itself. Defaults to no limit.
 
         Raises:
             ValueError: raised if a prefix does not exist, or if the minimum is larger than the maximum.
@@ -45,14 +44,14 @@ class Units:
             raise ValueError(f"The minimum magnitude '{minimum}' is larger than the maximum '{maximum}'")
         self._minimum = None if minimum is None else _magnitude(minimum)
         self._maximum = None if maximum is None else _magnitude(maximum)
-        self._named: Dict[str, Unit] = {}
-        self._prefixes: Dict[str, Prefixes] = {}
-        self._cache: Dict[str, Unit] = {}
+        self._named: dict[str, Unit] = {}
+        self._prefixes: dict[str, Prefixes] = {}
+        self._cache: dict[str, Unit] = {}
         self._add_defaults()
 
     def _add_defaults(self) -> None:
-        def add(symbol: str, definition: Union[Unit, Quantity, None] = None,
-                prefixes: Optional[Prefixes] = None, alias: Optional[str] = None) -> Unit:
+        def add(symbol: str, definition: Unit | Quantity | None = None,
+                prefixes: Prefixes | None = None, alias: str | None = None) -> Unit:
             unit = define(symbol, definition)
             for name in (symbol, alias) if alias else (symbol,):
                 self._named[name] = unit
@@ -102,7 +101,7 @@ class Units:
         # Data
         add("B", 8 * b, DATA)
 
-    def _find(self, name: str) -> Optional[Tuple[Optional[Prefix], Unit]]:
+    def _find(self, name: str) -> tuple[Prefix | None, Unit] | None:
         """Return the prefix and the unit for a name, regardless of limits."""
         name = normalize("NFKC", name)
         # Whole names come first: "min" is a minute, no matter what "in" is
@@ -151,20 +150,20 @@ class Units:
         setattr(self, name, unit)
         return unit
 
-    def __dir__(self) -> List[str]:
+    def __dir__(self) -> list[str]:
         names = set(self._named)
         for name, prefixes in self._prefixes.items():
             names.update(p + name for p, prefix in prefixes.items() if self._in_range(prefix))
         return sorted({*super().__dir__(), *(n for n in names if n.isidentifier() and not iskeyword(n))})
 
-    def define(self, symbol: str, definition: Union[Unit, Quantity, None] = None,
-               prefixes: Optional[Prefixes] = None) -> Unit:
+    def define(self, symbol: str, definition: Unit | Quantity | None = None,
+               prefixes: Prefixes | None = None) -> Unit:
         """Add a unit to this object.
 
         Args:
             symbol (str): symbol for the unit. Example: "in".
-            definition (Union[Unit, Quantity, None], optional): what the unit is equal to. Examples: ``2.54 * u.cm``, or ``u.N * u.m``. Defaults to ``None``, which creates a base unit for a dimension of its own.
-            prefixes (Optional[Prefixes], optional): prefixes that can be used with the unit, such as ``prefixes.SI``. Defaults to ``None``, meaning that there are none.
+            definition (Unit | Quantity | None, optional): what the unit is equal to. Examples: ``2.54 * u.cm``, or ``u.N * u.m``. Defaults to ``None``, which creates a base unit for a dimension of its own.
+            prefixes (Prefixes | None, optional): prefixes that can be used with the unit, such as ``prefixes.SI``. Defaults to ``None``, meaning that there are none.
 
         Raises:
             ValueError: raised if the symbol, with or without prefixes, is taken by a different unit, or the definition is not positive.

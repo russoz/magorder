@@ -4,9 +4,10 @@
 
 """Sets of prefixes, which are templates for creating multiples of units."""
 
+from collections.abc import Iterator, Mapping
 from fractions import Fraction
 from math import log10
-from typing import Any, Dict, Iterator, Mapping, NamedTuple, Optional
+from typing import Any, NamedTuple
 from unicodedata import normalize
 
 
@@ -28,17 +29,17 @@ class Prefixes(Mapping[str, Prefix]):
     ``with_aliases()`` and ``without()``.
     """
 
-    def __init__(self, factors: Mapping[str, Any], aliases: Optional[Mapping[str, str]] = None) -> None:
+    def __init__(self, factors: Mapping[str, Any], aliases: Mapping[str, str] | None = None) -> None:
         """Create an object.
 
         Args:
             factors (Mapping[str, Number]): what each prefix multiplies the unit by. Example: ``{"k": 1000}``.
-            aliases (Optional[Mapping[str, str]], optional): other ways to write these prefixes. Defaults to ``None``. Example: ``{"u": "µ"}``.
+            aliases (Mapping[str, str] | None, optional): other ways to write these prefixes. Defaults to ``None``. Example: ``{"u": "µ"}``.
 
         Raises:
             ValueError: raised if a prefix is empty or its factor is not positive, or if an alias is not valid.
         """
-        self._prefixes: Dict[str, Prefix] = {}
+        self._prefixes: dict[str, Prefix] = {}
         for symbol, factor in factors.items():
             # Same as in units, 0.1 means exactly that
             prefix = Prefix(symbol, Fraction(str(factor)))
@@ -49,7 +50,7 @@ class Prefixes(Mapping[str, Prefix]):
             self._prefixes = self.with_aliases(aliases)._prefixes
 
     @classmethod
-    def _create(cls, prefixes: Dict[str, Prefix]) -> "Prefixes":
+    def _create(cls, prefixes: dict[str, Prefix]) -> "Prefixes":
         result = cls({})
         result._prefixes = prefixes
         return result

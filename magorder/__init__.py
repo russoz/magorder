@@ -37,10 +37,6 @@ from .prefixes import Prefixes
 from .system import Units, units
 
 __all__ = [
-    "DimensionError",
-    "Quantity",
-    "Unit",
-    "Units",
     "Acceleration",
     "Amount",
     "Area",
@@ -51,6 +47,7 @@ __all__ = [
     "Data",
     "DataRate",
     "Density",
+    "DimensionError",
     "Energy",
     "Force",
     "Frequency",
@@ -64,10 +61,13 @@ __all__ = [
     "Power",
     "Prefixes",
     "Pressure",
+    "Quantity",
     "Resistance",
     "Speed",
     "Temperature",
     "Time",
+    "Unit",
+    "Units",
     "Voltage",
     "Volume",
     "units",

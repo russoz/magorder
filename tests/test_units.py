@@ -8,9 +8,9 @@ from fractions import Fraction
 
 import pytest
 
-from magorder import DimensionError, Prefixes, Unit, Units, units as u
+from magorder import DimensionError, Prefixes, Unit, Units
+from magorder import units as u
 from magorder.prefixes import IEC, SI
-
 
 DECIMAL = {
     "q": -30, "r": -27, "y": -24, "z": -21, "a": -18, "f": -15, "p": -12, "n": -9, "µ": -6,
@@ -20,7 +20,7 @@ DECIMAL = {
 BINARY = {"Ki": 1, "Mi": 2, "Gi": 3, "Ti": 4, "Pi": 5, "Ei": 6, "Zi": 7, "Yi": 8}
 
 
-@pytest.mark.parametrize("symbol", "m g s A K mol cd L Hz N Pa J W C V F Ω S Wb T H".split())
+@pytest.mark.parametrize("symbol", ["m", "g", "s", "A", "K", "mol", "cd", "L", "Hz", "N", "Pa", "J", "W", "C", "V", "F", "Ω", "S", "Wb", "T", "H"])
 def test_decimal_prefixes(symbol):
     for prefix, power in DECIMAL.items():
         unit = u(prefix + symbol)
@@ -67,7 +67,7 @@ def test_alias_for_micrograms():
             u(name)
     assert u.mcd.scale == Fraction(1, 1000)
     with pytest.raises(AttributeError, match="range"):
-        Units(minimum="m").mcg
+        _ = Units(minimum="m").mcg
 
 
 @pytest.mark.parametrize("name", ["", "k", "xm", "kmin", "kkm", "kkg", "km/h", "KM", "KiV", "mB"])
@@ -110,7 +110,7 @@ def test_limits_do_not_apply_without_prefix():
         assert own.kg is u.kg
         assert own.week is u.week
         with pytest.raises(AttributeError):
-            own.km
+            _ = own.km
 
 
 def test_limits_micro():
@@ -118,7 +118,7 @@ def test_limits_micro():
         own = Units(minimum=prefix)
         assert own.um is u.um
         with pytest.raises(AttributeError):
-            own.nm
+            _ = own.nm
 
 
 def test_limits_invalid():
@@ -212,7 +212,7 @@ def test_define_with_prefixes():
     assert own.keV.scale == 1000 * own.eV.scale
     assert "keV" in dir(own)
     with pytest.raises(AttributeError):
-        own.MeV
+        _ = own.MeV
 
 
 def test_define_new_dimension():
@@ -230,9 +230,9 @@ def test_define_with_own_prefixes():
     assert own.MBtu.scale == 1000 * own.Btu.scale
     assert str(own.MBtu) == "MBtu"
     with pytest.raises(AttributeError, match="range"):
-        own.MMBtu
+        _ = own.MMBtu
     with pytest.raises(AttributeError, match="Unknown"):
-        own.kBtu
+        _ = own.kBtu
 
     unlimited = Units()
     unlimited.define("Btu", 1055.05585262 * u.J, prefixes=roman)
@@ -247,7 +247,7 @@ def test_define_with_exceptions():
     assert own.mbar.scale == 100
     assert own.Kbar is own.kbar
     with pytest.raises(AttributeError):
-        own.hbar
+        _ = own.hbar
     # aliases for units that exist already
     own.define("L", own.L, prefixes=SI.with_aliases({"mc": "µ"}))
     assert own.mcL is u.uL
