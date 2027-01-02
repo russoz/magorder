@@ -40,20 +40,58 @@ Mind the parentheses when dividing: `distance / 2 * u.h` is half the distance, m
 
 ### Units
 
-Units are named after their symbols: `u.km`, `u.kPa`, `u.GiB`. The exceptions are `u.minute`, `u.day` and `u.week`, `u.ohm`, `u` in the place of `µ` (as in `u.um`), and `u.as_` for attoseconds.
-
-Combine units with `*`, `/` and `**`, and define your own based on any others:
+Units are named after their symbols, and are available as either attributes or text:
 
 ```python
-from magorder import define
-
-inch = define("in", 2.54 * u.cm)
-acre = define("acre", 4046.8564224 * u.m ** 2)
-pixel = define("px")                    # something else entirely, unrelated to other units
-
-print((10 * inch).to(u.cm))             # 25.4 cm
-print(300 * pixel / inch)               # 300 px/in
+assert 90 * u("km") / u("h") == 90 * u.km / u.h
 ```
+
+For convenience, `minute`, `day`, `week` and `ohm` work as well as `min`, `d`, `wk` and `Ω`, and so does `u` in the place of `µ`, as in `u.um`. Micrograms can be written as `mcg` too. Text is limited to single units. Combine them with `*`, `/` and `**`.
+
+Define your own units based on any others:
+
+```python
+u.define("in", 2.54 * u.cm)
+u.define("ft", 12 * u("in"))
+u.define("px")                          # something else entirely, unrelated to other units
+
+print((10 * u.ft).to(u.m))              # 3.048 m
+print(300 * u.px / u("in"))             # 300 px/in
+```
+
+Units have no prefixes unless told otherwise. Pass a set of them to get all the corresponding multiples of the unit. There are `SI` and `IEC`, and you can create your own:
+
+```python
+from magorder import Prefixes
+from magorder.prefixes import SI
+
+u.define("eV", 1.602176634e-19 * u.J, prefixes=SI)
+print((1500 * u.eV).to(u.keV))          # 1.5 keV
+
+# leave some out, or add other ways to write them
+u.define("bar", 100_000 * u.Pa, prefixes=SI.without("da", "h").with_aliases({"mc": "µ"}))
+print(5 * u.mcbar)                      # 5 µbar
+
+# M is a thousand for the gas industry in the US
+u.define("Btu", 1055.05585262 * u.J, prefixes=Prefixes({"M": 1000, "MM": 1_000_000}))
+print((1 * u.MMBtu).to(u.MBtu))         # 1000 MBtu
+```
+
+To restrict the magnitudes to those that make sense for your use case, create your own `Units` object:
+
+```python
+from magorder import Units
+
+lab = Units(minimum="n", maximum="k")
+assert lab.nm == u.nm
+
+try:
+    lab("Mm")
+except ValueError as e:
+    print(e)                            # Unit 'Mm' is out of the range of magnitudes allowed
+```
+
+Limits apply to prefixes only, so that units without one, as well as `kg`, are always available. Use `""` as a limit to rule out any prefixes smaller, or larger, than the unit itself.
 
 Conversions are a multiplication by a ratio that is calculated only once, so it makes no difference whether that ratio is a power of 10.
 

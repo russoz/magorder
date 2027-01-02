@@ -36,7 +36,7 @@ def _format(exponents: Iterable[Tuple[str, int]]) -> str:
 class Unit:
     """A unit of measurement: what it is called, what it measures and how large it is.
 
-    Units are created with ``define()``, and combined with ``*``, ``/`` and ``**``. Multiplying
+    Units are found in, and added to, a ``Units`` object. They are combined with ``*``, ``/`` and ``**``. Multiplying
     a number by a unit makes a ``Quantity``.
 
     There is only ever one object for each distinct unit, and these are kept for the lifetime of
@@ -55,7 +55,7 @@ class Unit:
     _instances: Dict[Tuple[Exponents, Exponents, Fraction], "Unit"] = {}
 
     def __new__(cls, symbols: Exponents, dimension: Exponents, scale: Fraction) -> "Unit":
-        """Return the object for a unit. Use ``define()`` to create new units.
+        """Return the object for a unit. Use ``Units.define()`` to create new units.
 
         Args:
             symbols (Exponents): symbols used to display the unit.

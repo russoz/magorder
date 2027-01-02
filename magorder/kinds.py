@@ -4,8 +4,8 @@
 
 """Names for what is being measured, each with its canonical unit."""
 
-from . import units as u
 from .core import Quantity
+from .system import units as u
 
 
 class Length(Quantity, unit=u.m):
